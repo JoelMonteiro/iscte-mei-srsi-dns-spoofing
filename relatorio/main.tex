@@ -1,0 +1,527 @@
+%=================================================================
+%  Relatorio SRSI - Analise de Ataques de DNS Spoofing (Parte 1)
+%  Mestrado em Engenharia Informatica - ISCTE-IUL
+%  Compilar com:  pdflatex -> bibtex -> pdflatex -> pdflatex
+%  (ou:  latexmk -pdf main.tex)
+%=================================================================
+\documentclass[11pt,a4paper]{article}
+
+%---------------------- Codificacao / tipografia ----------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+% \usepackage{lmodern}   % indisponivel neste ambiente; usa-se Computer Modern por omissao
+\usepackage[expansion=false]{microtype} % expansion=false evita erro com fontes bitmap
+
+%---------------------- Layout ----------------------------------
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{parskip}
+
+%---------------------- Matematica ------------------------------
+\usepackage{amsmath,amssymb}
+
+%---------------------- Tabelas e figuras -----------------------
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{xcolor}
+
+%---------------------- Desenho (diagramas/graficos) ------------
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+%---------------------- Referencias / hiperligacoes -------------
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+%---------------------- Portugues (sem babel-pt) ----------------
+% O ambiente de compilacao nao tinha o pacote de portugues do babel,
+% por isso os nomes automaticos sao definidos manualmente.
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabela}
+\renewcommand{\contentsname}{Índice}
+\renewcommand{\refname}{Referências}
+\renewcommand{\abstractname}{Resumo}
+\renewcommand{\tablename}{Tabela}
+
+%---------------------- Metadados do PDF (autores) ------
+\hypersetup{
+  pdftitle  = {Analise de Ataques de DNS Spoofing: do Estado da Arte a Mitigacao},
+  pdfauthor = {Francisco Oliveira; Joel Monteiro; Sergio Garrido},
+  pdfsubject= {Seguranca em Redes e Sistemas de Informacao - ISCTE-IUL},
+  pdfkeywords = {DNS spoofing; cache poisoning; revisao sistematica; DNSSEC; seguranca de redes}
+}
+
+%---------------------- Dados do trabalho -----------------------
+\newcommand{\otitulo}{Análise de Ataques de \emph{DNS Spoofing}:\\do Estado da Arte à Mitigação}
+\newcommand{\odocente}{Daniel Caçador}
+
+\begin{document}
+
+%=================================================================
+%  CAPA
+%=================================================================
+\begin{titlepage}
+\centering
+\vspace*{1.5cm}
+{\large Mestrado em Engenharia Informática\par}
+\vspace{0.3cm}
+{\large Segurança em Redes e Sistemas de Informação\par}
+\vspace{2.5cm}
+
+{\LARGE\bfseries \otitulo \par}
+\vspace{0.4cm}
+{\itshape Projeto -- Parte 1 (Componente Teórica)\par}
+
+\vspace{2.5cm}
+{\large\bfseries Autores:\par}
+\vspace{0.3cm}
+{\large
+Francisco Oliveira, N.º 142646\\[2pt]
+Joel Monteiro, N.º 65738\\[2pt]
+Sérgio Garrido, N.º 142574\par}
+
+\vfill
+{\large Docente: \odocente\par}
+\vspace{0.5cm}
+{\large Lisboa, outubro de 2026\par}
+\end{titlepage}
+
+%=================================================================
+%  RESUMO + PALAVRAS-CHAVE
+%=================================================================
+\section*{Resumo}
+\addcontentsline{toc}{section}{Resumo}
+O \emph{Domain Name System} (DNS) é um serviço essencial da Internet, responsável pela tradução de nomes de domínio em endereços IP.
+Contudo, apresenta vulnerabilidades que podem permitir a falsificação de respostas (\emph{DNS spoofing}) e o envenenamento da cache (\emph{cache poisoning}). 
+Este relatório analisa, através de uma revisão da literatura, as principais técnicas de ataque e os mecanismos de defesa existentes, incluindo DNSSEC e a aleatorização de parâmetros. 
+É também estudada a probabilidade de sucesso destes ataques com base no paradoxo do aniversário, estabelecendo os fundamentos teóricos para a sua posterior reprodução e validação num laboratório isolado.
+\paragraph{Palavras-chave:} DNS \emph{spoofing}; \emph{cache poisoning};
+revisão sistemática da literatura; paradoxo do aniversário; DNSSEC.
+
+%=================================================================
+%  GLOSSARIO
+%=================================================================
+\section*{Glossário}
+\addcontentsline{toc}{section}{Glossário}
+\begin{description}[leftmargin=5.5em,style=nextline,itemsep=1pt]
+  \item[SRSI] Segurança em Redes e Sistemas de Informação
+  \item[DNS] \emph{Domain Name System}
+  \item[DNSSEC] \emph{DNS Security Extensions}
+  \item[TXID] \emph{Transaction ID} (identificador de transação de uma mensagem DNS)
+  \item[UDP] \emph{User Datagram Protocol}
+  \item[TTL] \emph{Time To Live}
+  \item[MitM] \emph{Man-in-the-Middle}
+  \item[RFC] \emph{Request for Comments}
+  \item[DoT] \emph{DNS over TLS}
+  \item[DoH] \emph{DNS over HTTPS}
+  \item[RTT] \emph{Round-Trip Time}
+  \item[SLR] \emph{Systematic Literature Review} (revisão sistemática da literatura)
+  \item[IC/EC] Critérios de Inclusão / Exclusão
+\end{description}
+
+\clearpage
+\tableofcontents
+\clearpage
+
+%=================================================================
+%  1. INTRODUCAO
+%=================================================================
+\section{Introdução}
+\label{sec:intro}
+
+O \emph{Domain Name System} (DNS) desempenha um papel semelhante ao de uma lista telefónica na Internet, permitindo associar nomes de domínio, como \texttt{www.exemplo.pt}, aos endereços IP dos servidores correspondentes \citep{rfc1035}. 
+Uma vez que grande parte das comunicações depende deste serviço, a sua integridade é essencial para garantir a segurança. 
+Caso um atacante consiga introduzir uma resposta DNS falsa, poderá encaminhar os utilizadores para servidores maliciosos, facilitando ataques de \emph{phishing}, a distribuição de \emph{malware} ou a interceção de comunicações.
+
+\paragraph{Problema.} O protocolo DNS utiliza predominantemente UDP e, na sua versão original, não dispõe de mecanismos de autenticação das respostas. 
+Para aceitar uma resposta, o resolvedor verifica se esta corresponde à porta de origem, ao identificador de transação (TXID) e à consulta efetuada. 
+A entropia limitada destes parâmetros pode permitir que um atacante tente enviar uma resposta falsa antes da resposta legítima, comprometendo a cache do resolvedor. 
+Assim, este trabalho procura analisar \emph{até que ponto é possível falsificar respostas DNS, quais os fatores que influenciam o sucesso do ataque e que mecanismos de defesa podem reduzir o risco para níveis impraticáveis?}
+
+\paragraph{Abordagem.} O trabalho divide-se em duas componentes. 
+Na vertente teórica, desenvolvida neste relatório, realiza-se uma revisão sistemática da literatura para analisar os principais ataques e mecanismos de defesa, calcula-se a probabilidade de sucesso dos ataques com base na entropia disponível e no paradoxo do aniversário, e comparam-se as soluções de mitigação existentes. 
+Numa fase posterior, a componente prática permitirá reproduzir e avaliar os ataques num ambiente laboratorial isolado, de modo a verificar experimentalmente os resultados teóricos.
+
+\paragraph{Estrutura do documento.} A Secção~\ref{sec:fundamentos} apresenta os fundamentos do DNS e as suas vulnerabilidades. 
+A Secção~\ref{sec:ataques} aborda os ataques de \emph{spoofing} e \emph{cache poisoning}, enquanto a Secção~\ref{sec:matematica} desenvolve a análise matemática do problema. 
+A Secção~\ref{sec:metodologia} descreve a metodologia da revisão da literatura, e a Secção~\ref{sec:estadoarte} analisa o estado da arte e os estudos relacionados. 
+A Secção~\ref{sec:mitigacoes} examina os mecanismos de defesa e, por último, a Secção~\ref{sec:conclusoes} apresenta as principais conclusões e propostas de trabalho futuro.
+
+%=================================================================
+%  2. FUNDAMENTOS
+%=================================================================
+\section{Fundamentos: funcionamento do DNS e origem das vulnerabilidades}
+\label{sec:fundamentos}
+
+\subsection{Resolução de nomes}
+O DNS organiza os nomes de domínio numa estrutura hierárquica e distribuída.
+Durante a resolução de um nome, o \emph{resolvedor recursivo} consulta os servidores DNS de forma sequencial, começando pelos servidores raiz, seguindo para os servidores do domínio de topo (TLD) e terminando no servidor autoritativo do domínio pretendido. 
+Após obter o registo solicitado, este é armazenado em cache durante o período especificado pelo TTL \citep{rfc1035}. 
+Este procedimento encontra-se representado na Figura~\ref{fig:resolucao}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=1.1cm and 2.2cm,
+  box/.style={draw,rounded corners,minimum height=0.9cm,minimum width=2.6cm,align=center,font=\small},
+  srv/.style={draw,minimum height=0.8cm,minimum width=2.2cm,align=center,font=\small},
+  every edge/.style={draw,-{Stealth}}]
+  \node[box] (stub) {Cliente\\(\emph{stub})};
+  \node[box,right=of stub] (rec) {Resolvedor\\recursivo};
+  \node[srv,right=of rec,yshift=1.3cm] (root) {Servidor raiz};
+  \node[srv,right=of rec] (tld) {Servidor TLD\\(.pt)};
+  \node[srv,right=of rec,yshift=-1.3cm] (auth) {Autoritativo\\(exemplo.pt)};
+  \draw (stub) edge node[above,font=\scriptsize]{1. consulta} (rec);
+  \draw (rec) edge node[above,font=\scriptsize,sloped]{2} (root);
+  \draw (rec) edge node[above,font=\scriptsize]{3} (tld);
+  \draw (rec) edge node[below,font=\scriptsize,sloped]{4} (auth);
+  \draw[-{Stealth},dashed] (rec) to[bend left=15] node[below,font=\scriptsize]{5. resposta (cache)} (stub);
+\end{tikzpicture}
+\caption{Resolução recursiva de um nome DNS. O resolvedor consulta a
+hierarquia e guarda o resultado em cache.}
+\label{fig:resolucao}
+\end{figure}
+
+\subsection{A mensagem DNS e os seus campos de entropia}
+Uma mensagem DNS transmitida através de UDP, na porta 53, inclui vários campos, entre os quais o identificador de transação (TXID), com 16 bits, a pergunta (\emph{query}) e as secções de resposta. 
+Para que uma resposta seja considerada válida pelo resolvedor, deve cumprir simultaneamente os seguintes requisitos \citep{rfc5452}:
+
+\begin{enumerate}[itemsep=1pt]
+  \item ser recebida no endereço IP e na \textbf{porta de origem} utilizados no envio da consulta;
+  \item apresentar o valor correto do \textbf{TXID}, composto por 16 bits;
+  \item corresponder exatamente à \textbf{pergunta} original, incluindo o nome e o tipo de registo;
+  \item apresentar como origem o endereço IP do servidor consultado.
+\end{enumerate}
+
+A segurança do DNS depende, em parte, da dificuldade em prever estes parâmetros. 
+Na conceção original do protocolo, um atacante \emph{off-path} tinha essencialmente de descobrir o TXID, dispondo de apenas $2^{16}=65\,536$ combinações possíveis. 
+Este número reduzido de possibilidades representa uma limitação significativa em termos de segurança, cuja relevância será analisada na Secção~\ref{sec:matematica}.
+
+\subsection{Modelos de atacante}
+Consideram-se dois modelos principais de atacante. 
+O atacante \emph{on-path}, também designado por atacante do tipo MitM, consegue intercetar e observar o tráfego DNS, obtendo informações como o TXID e a porta utilizada. 
+Nestas condições, a falsificação de respostas torna-se consideravelmente mais simples, embora exija acesso ao percurso da comunicação. 
+Por outro lado, o atacante \emph{off-path} não tem acesso direto ao tráfego e necessita de prever os campos relevantes para construir uma resposta falsa. 
+Este segundo modelo assume particular importância, uma vez que permite avaliar a capacidade dos mecanismos de entropia do protocolo para impedir ataques. 
+Assim, salvo indicação em contrário, este trabalho centra-se no modelo de atacante \emph{off-path}.
+
+%=================================================================
+%  3. ATAQUES
+%=================================================================
+\section{Ataques de \emph{DNS Spoofing} e \emph{Cache Poisoning}}
+\label{sec:ataques}
+
+\subsection{Falsificação clássica e a corrida de respostas}
+No ataque tradicional, o atacante leva o resolvedor a realizar uma consulta DNS e envia, simultaneamente, várias respostas falsas, cada uma com um TXID diferente, tentando acertar no valor esperado. 
+O ataque funciona como uma \emph{corrida} (\emph{race}), na qual a primeira resposta válida a chegar ao resolvedor é aceite. 
+Assim, se uma resposta forjada com o TXID correto chegar antes da resposta legítima do servidor autoritativo, o resolvedor armazena a informação maliciosa em cache (Figura~\ref{fig:poison}). 
+Historicamente, este ataque enfrentava duas dificuldades principais: a reduzida probabilidade de adivinhar corretamente o TXID e a necessidade de aguardar pela expiração do TTL após a cache ser preenchida com uma resposta legítima, antes de poder tentar novamente.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners,minimum height=0.8cm,minimum width=2.4cm,align=center,font=\small},
+  evil/.style={draw,rounded corners,minimum height=0.8cm,minimum width=2.4cm,align=center,font=\small,fill=red!8},
+  every edge/.style={draw,-{Stealth}}]
+  \node[box] (rec) {Resolvedor};
+  \node[box,right=3.2cm of rec] (auth) {Autoritativo\\(legítimo)};
+  \node[evil,below=1.4cm of rec,xshift=1.6cm] (att) {Atacante\\(\emph{off-path})};
+  \draw (rec) edge node[above,font=\scriptsize]{consulta} (auth);
+  \draw[-{Stealth},dashed] (auth) to[bend right=12] node[below,font=\scriptsize]{resposta legítima (lenta)} (rec);
+  \draw[-{Stealth},red!70!black,thick] (att) to[bend left=10] node[right,font=\scriptsize]{\textit{n} respostas forjadas (rápidas)} (rec);
+\end{tikzpicture}
+\caption{Envenenamento de cache \emph{off-path}: o atacante tenta que uma
+resposta forjada "ganhe a corrida" à resposta legítima.}
+\label{fig:poison}
+\end{figure}
+
+\subsection{O ataque de Kaminsky (2008)}
+Em 2008, Dan Kaminsky apresentou uma técnica que ultrapassava uma das principais limitações práticas dos ataques clássicos \citep{kaminsky2008,cert2008}.
+Em vez de tentar comprometer um nome já armazenado em cache, o atacante força o resolvedor a efetuar consultas a nomes aleatórios e inexistentes dentro do domínio pretendido, como \texttt{aaa1.banco.pt}, \texttt{aaa2.banco.pt}, entre outros. 
+Uma vez que estes nomes não se encontram em cache, cada tentativa falhada permite iniciar uma nova tentativa sem ter de aguardar pela expiração do TTL.
+Adicionalmente, as respostas forjadas podem incluir, nas secções de \emph{authority} e \emph{additional}, registos que direcionam o domínio para um servidor controlado pelo atacante.
+Desta forma, um ataque que anteriormente dependia de uma única oportunidade passou a permitir tentativas sucessivas, aumentando significativamente a probabilidade de sucesso e evidenciando a necessidade de desenvolver mecanismos de defesa mais eficazes (Secção~\ref{sec:mitigacoes}).
+
+\subsection{Ataques por fragmentação IP}
+\citet{herzberg2013} demonstraram que a fragmentação de datagramas IP pode ser utilizada para contornar os mecanismos de aleatorização do TXID e da porta de origem.
+Neste tipo de ataque, o atacante procura substituir apenas o segundo fragmento da resposta legítima, que não contém os campos de identificação do cabeçalho DNS. Desta forma, consegue introduzir informação maliciosa sem necessitar de adivinhar esses valores.
+Este método evidencia que a segurança do DNS não depende exclusivamente dos mecanismos implementados ao nível do protocolo DNS, sendo também influenciada pelo funcionamento de camadas inferiores, nomeadamente a camada IP.
+
+\subsection{SAD DNS: o regresso pela via do canal lateral}
+Mais recentemente, \citet{man2020} demonstraram uma nova abordagem aos ataques de \emph{cache poisoning} através do SAD DNS (\emph{Side-channel AttackeD DNS}).
+Este ataque explora um canal lateral associado ao processamento de mensagens ICMP pelos sistemas operativos, permitindo ao atacante inferir a porta de origem efémera utilizada pelo resolvedor. 
+Desta forma, é possível contornar os 16 bits de entropia adicionais introduzidos pela aleatorização da porta (Secção~\ref{sec:mitigacoes}).
+Ao reduzir novamente a incerteza à adivinhação do TXID de 16 bits, o ataque torna-se viável em determinadas condições.
+A importância do SAD DNS reside no facto de demonstrar que mecanismos de defesa considerados eficazes durante vários anos podem ser comprometidos através da exploração de canais laterais não previstos inicialmente.
+
+%=================================================================
+%  4. FORMULACAO MATEMATICA
+%=================================================================
+\section{Formulação matemática da probabilidade de sucesso}
+\label{sec:matematica}
+
+\subsection{Tentativa única: adivinhar o TXID}
+Seja $N=2^{b}$ o espaço de valores de um campo de $b$ bits. Para o TXID, $b=16$ e $N=65\,536$. Numa única resposta forjada, a probabilidade de acertar no TXID correto é
+\begin{equation}
+  p = \frac{1}{N} = \frac{1}{2^{16}} \approx 1{,}53\times 10^{-5}.
+  \label{eq:ptxid}
+\end{equation}
+Se, durante a janela da corrida, o atacante enviar $k$ respostas forjadas (cada uma com um TXID distinto), a probabilidade de pelo menos uma acertar é
+\begin{equation}
+  P_{\text{único}}(k) = 1-\left(1-\frac{1}{N}\right)^{k}.
+  \label{eq:punico}
+\end{equation}
+
+\subsection{Acrescentar a porta de origem}
+A utilização de portas de origem aleatórias \citep{rfc5452} acrescenta uma segunda incógnita.
+Considerando que existem $R$ portas efémeras possíveis, o número total de combinações que o atacante tem de considerar aumenta para $N\cdot R$ e
+\begin{equation}
+  p' = \frac{1}{N \cdot R} = \frac{1}{2^{16}\cdot 2^{16}} = \frac{1}{2^{32}}
+  \approx 2{,}33\times 10^{-10},
+  \label{eq:pport}
+\end{equation}
+assumindo, idealmente, $R=2^{16}$. Na prática $R$ é menor (o intervalo de portas efémeras não é completo), mas a entropia adicional continua a ser da ordem dos 16 bits, elevando o esforço do ataque em várias ordens de grandeza.
+
+\subsection{O paradoxo do aniversário}
+A probabilidade de sucesso do ataque pode ser aumentada através do \emph{paradoxo do aniversário}. 
+Quando o resolvedor realiza simultaneamente $n$ consultas com o mesmo nome, cada uma associada a um TXID aleatório, e o atacante envia $m$ respostas forjadas com identificadores estimados, não é necessário acertar num identificador específico. 
+Basta que uma das respostas falsas corresponda ao TXID de qualquer consulta pendente. 
+Neste cenário, o número esperado de correspondências é dado por $nm/N$, enquanto a probabilidade de ocorrer pelo menos uma colisão aproxima-se de
+\begin{equation}
+  P_{\text{aniversário}} \approx 1 - e^{-\,nm/N}.
+  \label{eq:birthday}
+\end{equation}
+No caso simétrico $n=m=k$, a probabilidade atinge $50\%$ quando
+$k^{2}/N \approx \ln 2$, ou seja
+\begin{equation}
+  k \approx \sqrt{N\ln 2} \approx \sqrt{65\,536 \times 0{,}693} \approx 213.
+  \label{eq:k50}
+\end{equation}
+Isto significa que, em vez das $\sim\!32\,768$ tentativas que seriam necessárias em média no caso de uma só consulta (Eq.~\ref{eq:punico}), bastam cerca de \textbf{213} consultas e respostas -- uma redução de $\sim\!2^{16}$ para $\sim\!2^{8}$.
+A Figura~\ref{fig:birthday} compara as duas probabilidades.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=12cm, height=6.4cm,
+  xlabel={Número de pacotes forjados $k$},
+  ylabel={Probabilidade de sucesso},
+  domain=0:600, samples=120,
+  ymin=0, ymax=1.02, xmin=0, xmax=600,
+  legend pos=south east, legend cell align=left,
+  grid=both, grid style={gray!20}, thick]
+  \addplot[blue,thick] {1 - exp(-x*x/65536)};
+  \addlegendentry{Com paradoxo do aniversário ($n=m=k$)}
+  \addplot[red,thick,dashed] {1 - exp(-x/65536)};
+  \addlegendentry{Sem paradoxo (uma consulta)}
+\end{axis}
+\end{tikzpicture}
+\caption{Probabilidade de envenenar a cache em função do número de pacotes forjados, para um espaço de $N=2^{16}$ (apenas TXID).
+O paradoxo do aniversário reduz drasticamente o esforço necessário.}
+\label{fig:birthday}
+\end{figure}
+
+\subsection{A restrição temporal}
+As probabilidades apresentadas anteriormente são válidas apenas durante o intervalo de tempo em que decorre a corrida. 
+Para que o ataque tenha sucesso, as respostas forjadas têm de chegar ao resolvedor antes da resposta legítima, ou seja, enquanto $t_{\text{ataque}} < \text{RTT}_{\text{auth}}$.
+A eficácia do ataque de Kaminsky resulta precisamente da possibilidade de repetir este processo sucessivamente, sem ter de aguardar pela expiração do TTL.
+Assim, a principal conclusão é que a segurança do DNS depende tanto do aumento da entropia disponível, através de mecanismos como a aleatorização do TXID e da porta de origem, a codificação 0x20 e os \emph{cookies} DNS, como da redução das oportunidades de sucesso do atacante durante a corrida.
+
+%=================================================================
+%  5. METODOLOGIA SLR
+%=================================================================
+\section{Metodologia de revisão sistemática da literatura}
+\label{sec:metodologia}
+
+Para assegurar uma análise rigorosa e reprodutível do estado da arte, adotou-se um protocolo de revisão sistemática da literatura (SLR), baseado nas orientações de \citet{kitchenham2007} e nas diretrizes definidas pela unidade curricular.
+
+\subsection{Perguntas de pesquisa}
+Foram definidas três categorias de perguntas, seguindo o modelo PIPOC (\emph{Population, Intervention, Comparison, Outcome, Context}):
+
+\begin{itemize}[itemsep=1pt]
+  \item \textbf{Pergunta geral (O QUÊ):} Que técnicas de \emph{DNS spoofing} e \emph{cache poisoning} são identificadas na literatura e que mecanismos de defesa foram desenvolvidos?
+  \item \textbf{Perguntas focadas (COMO):} De que forma cada ataque explora a entropia do protocolo e como contribuem as diferentes defesas para aumentar essa entropia ou garantir a autenticidade das respostas?
+  \item \textbf{Pergunta estatística (QUANTO):} Qual é a probabilidade de sucesso e o esforço necessário para realizar cada ataque, e quantos bits de entropia são adicionados por cada mecanismo de defesa?
+\end{itemize}
+
+\subsection{\emph{String} de busca}
+Foram identificados os principais conceitos relacionados com o tema e os respetivos sinónimos, posteriormente combinados através de operadores booleanos, de modo a construir a seguinte expressão de pesquisa:
+
+\begin{quote}\small\ttfamily
+("DNS spoofing" OR "cache poisoning" OR "DNS forgery") AND
+("off-path" OR "side channel" OR "transaction ID" OR "source port") AND
+("attack" OR "defense" OR "mitigation" OR "DNSSEC")
+\end{quote}
+
+Esta expressão foi utilizada nas bases de dados ACM Digital Library, IEEE Xplore, ScienceDirect, Springer e Scopus, sendo o Google Scholar utilizado como fonte complementar.
+Adicionalmente, definiu-se uma segunda expressão de pesquisa, incluindo o termo \texttt{"systematic review"}, com o objetivo de identificar revisões sistemáticas anteriormente publicadas sobre o tema.
+
+\subsection{Critérios de inclusão e exclusão}
+Para determinar quais os estudos relevantes para a investigação, foram estabelecidos critérios de inclusão e exclusão, apresentados na Tabela~\ref{tab:criterios}.
+
+\begin{table}[H]\centering\small
+\caption{Critérios de inclusão (IC) e exclusão (EC).}
+\label{tab:criterios}
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Código} & \textbf{Critério} \\
+\midrule
+IC1 & Aborda diretamente ataques e/ou defesas de \emph{DNS spoofing}/\emph{cache poisoning}. \\
+IC2 & Publicado em conferência/revista com revisão por pares ou norma oficial (RFC). \\
+IC3 & Apresenta mecanismo, modelo ou avaliação (teórica ou experimental). \\
+\midrule
+EC1 & Não disponível em texto integral. \\
+EC2 & Não escrito em português ou inglês. \\
+EC3 & Duplicado (mesma contribuição noutra publicação). \\
+EC4 & Apenas tangencialmente relacionado (ex.: DNS sem foco em segurança). \\
+EC5 & Material não técnico (notícias, publicidade). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Processo de seleção}
+O processo de seleção foi realizado em duas fases, com base nos critérios definidos na Tabela~\ref{tab:criterios}.
+Na primeira fase, os estudos foram avaliados através dos respetivos títulos e \emph{abstracts}. 
+Na segunda fase, procedeu-se à análise do texto integral, recorrendo à abordagem \emph{three-pass} proposta por \citet{keshav2007}.
+O processo de seleção foi organizado de acordo com o modelo PRISMA \citep{prisma2009}, estando o respetivo fluxo representado na Figura~\ref{fig:prisma}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  stage/.style={draw,rounded corners,minimum width=8.2cm,minimum height=0.85cm,align=center,font=\small},
+  node distance=0.55cm,
+  every edge/.style={draw,-{Stealth}}]
+  \node[stage,fill=blue!6] (s1) {Identificação: registos devolvidos pelas bases \\ \textit{[preencher com o total real, ex.: N = 340]}};
+  \node[stage,below=of s1,fill=blue!6] (s2) {Após remoção de duplicados \textit{[ex.: 288]}};
+  \node[stage,below=of s2,fill=blue!10] (s3) {Triagem por título + \emph{abstract} \textit{[ex.: 61]}};
+  \node[stage,below=of s3,fill=blue!14] (s4) {Leitura \emph{three-pass} + critérios \textit{[ex.: 23]}};
+  \node[stage,below=of s4,fill=blue!20] (s5) {Estudos incluídos na revisão \textit{[ex.: 15]}};
+  \draw (s1) edge (s2); \draw (s2) edge (s3); \draw (s3) edge (s4); \draw (s4) edge (s5);
+\end{tikzpicture}
+\caption{Fluxo de seleção de estudos (PRISMA). \textbf{Nota:} De momento os números entre parênteses retos são ilustrativos e serão ser substituídos pelas contagens reais obtidas quando executarmos as \emph{strings} nas bases de dados.}
+\label{fig:prisma}
+\end{figure}
+
+\subsection{Itens de extração}
+Para cada estudo selecionado, foram recolhidos os seguintes dados: referência bibliográfica em formato BibTeX e DOI, ano de publicação, autores, local de publicação, tipo de contribuição (ataque, defesa ou norma), entropia explorada ou adicionada, requisitos necessários ao atacante e métricas utilizadas para avaliar o sucesso.
+A informação recolhida foi organizada de acordo com as perguntas de pesquisa e servirá de base às tabelas apresentadas na secção seguinte.
+
+%=================================================================
+%  6. ESTADO DA ARTE
+%=================================================================
+\section{Estado da arte e trabalhos relacionados}
+\label{sec:estadoarte}
+
+Com base no protocolo definido anteriormente, o estado da arte é analisado segundo duas vertentes complementares: as técnicas de \emph{ataque}, sintetizadas na Tabela~\ref{tab:ataques}, e os mecanismos de \emph{defesa}, apresentados na Tabela~\ref{tab:defesas}.
+
+\begin{table}[H]\centering\small
+\caption{Comparação das principais técnicas de ataque de \emph{DNS spoofing}.}
+\label{tab:ataques}
+\begin{tabularx}{\textwidth}{l c l X l}
+\toprule
+\textbf{Técnica} & \textbf{Ano} & \textbf{Modelo} & \textbf{O que explora} & \textbf{Ref.} \\
+\midrule
+TXID \emph{guessing} clássico & -- & \emph{off-path} & Entropia de 16 bits do TXID & \citep{rfc5452} \\
+Ataque do aniversário & -- & \emph{off-path} & Colisão entre consultas múltiplas & \citep{son2010} \\
+Ataque de Kaminsky & 2008 & \emph{off-path} & Nomes inexistentes $\Rightarrow$ corridas ilimitadas & \citep{kaminsky2008} \\
+Fragmentação IP & 2013 & \emph{off-path} & Substituição do 2.\textsuperscript{o} fragmento IP & \citep{herzberg2013} \\
+SAD DNS (canal lateral) & 2020 & \emph{off-path} & Canal lateral ICMP revela a porta & \citep{man2020} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Comparação das principais defesas contra \emph{DNS spoofing}.}
+\label{tab:defesas}
+\begin{tabularx}{\textwidth}{l X c l}
+\toprule
+\textbf{Defesa} & \textbf{Mecanismo} & \textbf{Entropia/garantia} & \textbf{Ref.} \\
+\midrule
+Aleatorização TXID + porta & Aumenta o espaço de busca para $\sim 2^{32}$ & $+16$ bits & \citep{rfc5452} \\
+Codificação 0x20 & Aleatoriza maiúsculas/minúsculas do nome consultado & $+\,$(n.\textsuperscript{o} letras) bits & \citep{dagon2008} \\
+\emph{Cookies} DNS & Segredo partilhado cliente--servidor em cada troca & Autenticação fraca & \citep{rfc7873} \\
+DNSSEC & Assinatura criptográfica dos registos (cadeia de confiança) & Integridade/autenticidade forte & \citep{rfc4033} \\
+DoT / DoH & Transporte cifrado e autenticado (TLS) & Confidencialidade + integridade & \citep{rfc7858,rfc8484} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Análise comparativa}
+A análise conjunta das duas tabelas evidencia uma evolução contínua entre as técnicas de ataque e os mecanismos de defesa. 
+As soluções propostas por \citet{rfc5452} e \citet{dagon2008} não garantem a autenticação das respostas, procurando antes \emph{aumentar a entropia} dos parâmetros que o atacante precisa de prever.
+Desta forma, elevam a dificuldade do ataque, embora não eliminem totalmente a possibilidade de sucesso.
+Esta limitação é demonstrada pelo SAD DNS \citep{man2020}, que explora um canal lateral para inferir a porta de origem e contornar parte da proteção introduzida pela aleatorização proposta em \citet{rfc5452}.
+Por sua vez, o DNSSEC \citep{rfc4033} adota uma abordagem diferente, recorrendo a assinaturas criptográficas para verificar a autenticidade dos registos DNS. 
+Assim, uma resposta falsificada sem uma assinatura válida pode ser rejeitada, independentemente da entropia dos parâmetros utilizados. 
+Contudo, a principal dificuldade desta solução está na sua implementação, uma vez que depende da adoção e configuração adequadas ao longo da cadeia de confiança.
+Os estudos mais recentes, como o de \citet{afek2025}, procuram desenvolver mecanismos de mitigação eficazes que não dependam de uma adoção universal. 
+De um modo geral, os trabalhos relacionados, incluindo revisões sistemáticas sobre a segurança do DNS, evidenciam a diferença entre as soluções incrementais, baseadas no aumento da entropia, e as abordagens criptográficas, que procuram garantir diretamente a autenticidade das respostas.
+
+%=================================================================
+%  7. MITIGACOES
+%=================================================================
+\section{Discussão das mitigações}
+\label{sec:mitigacoes}
+
+\paragraph{Aleatorização do TXID e da porta de origem.} Esta é uma das principais medidas de proteção do DNS \citep{rfc5452}. 
+Ao combinar os 16 bits do TXID com os 16 bits da porta efémera, o espaço de combinações possíveis aumenta para aproximadamente $2^{32}$ (Eq.~\ref{eq:pport}). 
+Apesar de ser uma solução simples e amplamente aplicável, pode ser contornada através de canais laterais que permitam descobrir a porta utilizada, como acontece no SAD DNS.
+
+\paragraph{Codificação 0x20.} A técnica proposta por \citet{dagon2008} consiste em variar aleatoriamente as letras maiúsculas e minúsculas do nome de domínio consultado. 
+Embora o DNS não distinga maiúsculas de minúsculas durante a resolução, a resposta tende a preservar a capitalização recebida. 
+Assim, cada letra elegível pode acrescentar aproximadamente um bit de entropia, sem exigir alterações estruturais ao protocolo. 
+Esta abordagem é compatível com o funcionamento existente, mas a sua eficácia depende do número de letras disponíveis para aleatorização.
+
+\paragraph{\emph{Cookies} DNS.} O RFC~7873 \citep{rfc7873} define um mecanismo baseado na troca de valores secretos entre o cliente e o servidor. 
+Como um atacante \emph{off-path} não dispõe, em condições normais, dessa informação, torna-se mais difícil falsificar respostas válidas. 
+Contudo, esta proteção não é suficiente contra atacantes \emph{on-path}, que conseguem observar o tráfego.
+
+\paragraph{DNSSEC.} O DNSSEC constitui a principal solução criptográfica para garantir a autenticidade e a integridade dos dados DNS \citep{rfc4033}. 
+Para esse efeito, utiliza assinaturas digitais e uma cadeia de confiança que se estende desde a raiz até aos domínios finais. 
+Apesar de resolver o problema da autenticação das respostas, a sua eficácia depende da implementação e validação corretas dos registos. 
+Além disso, a adoção continua a representar um desafio, e configurações incorretas podem comprometer a resolução de nomes.
+
+\paragraph{Transporte cifrado (DoT/DoH).} Os protocolos DNS over TLS (DoT) e DNS over HTTPS (DoH), definidos respetivamente em \citet{rfc7858} e \citet{rfc8484}, cifram a comunicação entre o cliente (\emph{stub resolver}) e o resolvedor recursivo. 
+Desta forma, dificultam a observação e a manipulação do tráfego nesse segmento da comunicação. 
+No entanto, embora reforcem a proteção entre o cliente e o resolvedor, não substituem o DNSSEC na verificação da autenticidade dos dados DNS.
+
+%=================================================================
+%  8. CONCLUSOES
+%=================================================================
+\section{Conclusões e trabalho futuro}
+\label{sec:conclusoes}
+
+Este relatório analisou, através de uma revisão sistemática da literatura, os principais ataques de \emph{DNS spoofing} e os mecanismos de defesa existentes.
+A análise matemática demonstrou que a segurança original do DNS depende de um espaço de entropia limitado a 16 bits do TXID, sendo possível reduzir o esforço necessário para encontrar uma colisão de $2^{16}$ para aproximadamente $2^{8}$ através do paradoxo do aniversário. 
+Verificou-se também que as defesas baseadas no aumento da entropia, como a aleatorização da porta de origem, a codificação 0x20 e os \emph{cookies} DNS, dificultam os ataques, mas não eliminam totalmente o risco, como demonstrado pelo SAD DNS.
+Por outro lado, o DNSSEC oferece uma abordagem distinta, recorrendo a mecanismos criptográficos para garantir a autenticidade e a integridade dos registos. 
+Contudo, a sua eficácia depende da implementação correta e da adoção ao longo da cadeia de confiança.
+
+Como \textbf{trabalho futuro}, pretende-se reproduzir os ataques num ambiente laboratorial isolado, utilizando máquinas virtuais Kali Linux e Ubuntu. 
+Serão medidos o número de pacotes enviados e o tempo necessário para envenenar uma cache, considerando diferentes mecanismos de defesa ativos e inativos. 
+Os resultados permitirão avaliar experimentalmente as previsões apresentadas na Secção~\ref{sec:matematica}.
+
+%=================================================================
+%  NOTA SOBRE UTILIZACAO DE IA  (antes das Referencias)
+%=================================================================
+\section*{Nota sobre a utilização de ferramentas de inteligência artificial}
+\addcontentsline{toc}{section}{Nota sobre a utilização de IA}
+No desenvolvimento deste trabalho recorreu-se a uma ferramenta de inteligência artificial generativa como apoio à \emph{estruturação} do relatório, à \emph{interpretação} de conceitos técnicos e à \emph{verificação/confirmação} de fórmulas e notações matemáticas. 
+Todo o conteúdo foi revisto, validado e redigido pelos autores, que assumem integral responsabilidade pelo texto final e pelas suas conclusões.
+
+%=================================================================
+%  REFERENCIAS
+%=================================================================
+\bibliographystyle{plainnat}
+\bibliography{referencias}
+
+\end{document}

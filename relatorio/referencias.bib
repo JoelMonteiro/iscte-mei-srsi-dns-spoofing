@@ -1,0 +1,158 @@
+% ---------------------------------------------------------------
+% Referencias bibliograficas - Trabalho SRSI "DNS Spoofing"
+% Estilo: natbib + plainnat (autor-ano, compativel com APA)
+% ---------------------------------------------------------------
+
+% ---------- Normas e especificacoes (RFC) ----------
+@techreport{rfc1035,
+  author      = {Mockapetris, P.},
+  title       = {Domain Names - Implementation and Specification},
+  institution = {Internet Engineering Task Force (IETF)},
+  type        = {RFC},
+  number      = {1035},
+  year        = {1987},
+  note        = {\url{https://www.rfc-editor.org/rfc/rfc1035}}
+}
+
+@techreport{rfc5452,
+  author      = {Hubert, A. and van Mook, R.},
+  title       = {Measures for Making {DNS} More Resilient against Forged Answers},
+  institution = {Internet Engineering Task Force (IETF)},
+  type        = {RFC},
+  number      = {5452},
+  year        = {2009},
+  note        = {\url{https://www.rfc-editor.org/rfc/rfc5452}}
+}
+
+@techreport{rfc4033,
+  author      = {Arends, R. and Austein, R. and Larson, M. and Massey, D. and Rose, S.},
+  title       = {{DNS} Security Introduction and Requirements},
+  institution = {Internet Engineering Task Force (IETF)},
+  type        = {RFC},
+  number      = {4033},
+  year        = {2005},
+  note        = {\url{https://www.rfc-editor.org/rfc/rfc4033}}
+}
+
+@techreport{rfc7873,
+  author      = {Eastlake, D. and Andrews, M.},
+  title       = {Domain Name System ({DNS}) Cookies},
+  institution = {Internet Engineering Task Force (IETF)},
+  type        = {RFC},
+  number      = {7873},
+  year        = {2016},
+  note        = {\url{https://www.rfc-editor.org/rfc/rfc7873}}
+}
+
+@techreport{rfc7858,
+  author      = {Hu, Z. and Zhu, L. and Heidemann, J. and Mankin, A. and Wessels, D. and Hoffman, P.},
+  title       = {Specification for {DNS} over Transport Layer Security ({TLS})},
+  institution = {Internet Engineering Task Force (IETF)},
+  type        = {RFC},
+  number      = {7858},
+  year        = {2016},
+  note        = {\url{https://www.rfc-editor.org/rfc/rfc7858}}
+}
+
+@techreport{rfc8484,
+  author      = {Hoffman, P. and McManus, P.},
+  title       = {{DNS} Queries over {HTTPS} ({DoH})},
+  institution = {Internet Engineering Task Force (IETF)},
+  type        = {RFC},
+  number      = {8484},
+  year        = {2018},
+  note        = {\url{https://www.rfc-editor.org/rfc/rfc8484}}
+}
+
+% ---------- Ataques ----------
+@misc{kaminsky2008,
+  author       = {Kaminsky, Dan},
+  title        = {Black Ops 2008: It's the End of the Cache as We Know It},
+  howpublished = {Black Hat USA, Las Vegas},
+  year         = {2008}
+}
+
+@misc{cert2008,
+  author       = {{CERT/CC}},
+  title        = {Vulnerability Note {VU}\#800113: Multiple {DNS} implementations vulnerable to cache poisoning},
+  howpublished = {CERT Coordination Center},
+  year         = {2008},
+  note         = {\url{https://www.kb.cert.org/vuls/id/800113}}
+}
+
+@inproceedings{son2010,
+  author    = {Son, Sooel and Shmatikov, Vitaly},
+  title     = {The Hitchhiker's Guide to {DNS} Cache Poisoning},
+  booktitle = {Security and Privacy in Communication Networks (SecureComm)},
+  series    = {LNICST},
+  volume    = {50},
+  pages     = {466--483},
+  publisher = {Springer},
+  year      = {2010}
+}
+
+@inproceedings{herzberg2013,
+  author    = {Herzberg, Amir and Shulman, Haya},
+  title     = {Fragmentation Considered Poisonous, or: One-Domain-to-Rule-Them-All.org},
+  booktitle = {2013 IEEE Conference on Communications and Network Security (CNS)},
+  pages     = {224--232},
+  publisher = {IEEE},
+  year      = {2013}
+}
+
+@inproceedings{man2020,
+  author    = {Man, Keyu and Qian, Zhiyun and Wang, Zhongjie and Zheng, Xiaofeng and Huang, Youjun and Duan, Haixin},
+  title     = {{DNS} Cache Poisoning Attack Reloaded: Revisiting the Side Channel Attack Surface},
+  booktitle = {Proceedings of the 2020 ACM SIGSAC Conference on Computer and Communications Security (CCS)},
+  pages     = {1337--1350},
+  publisher = {ACM},
+  year      = {2020}
+}
+
+% ---------- Defesas ----------
+@inproceedings{dagon2008,
+  author    = {Dagon, David and Antonakakis, Manos and Vixie, Paul and Jinmei, Tatuya and Lee, Wenke},
+  title     = {Increased {DNS} Forgery Resistance Through 0x20-Bit Encoding},
+  booktitle = {Proceedings of the 15th ACM Conference on Computer and Communications Security (CCS)},
+  pages     = {211--222},
+  publisher = {ACM},
+  year      = {2008}
+}
+
+@misc{afek2025,
+  author       = {Afek, Yehuda and Berger, Harel and Bremler-Barr, Anat},
+  title        = {{DNS-CPM}: {DNS} Cache Poisoning Mitigation},
+  howpublished = {arXiv preprint arXiv:2501.13540},
+  year         = {2025},
+  note         = {\url{https://arxiv.org/abs/2501.13540}}
+}
+
+% ---------- Metodologia de revisao sistematica ----------
+@techreport{kitchenham2007,
+  author      = {Kitchenham, Barbara and Charters, Stuart},
+  title       = {Guidelines for Performing Systematic Literature Reviews in Software Engineering},
+  institution = {Keele University and University of Durham},
+  type        = {EBSE Technical Report},
+  number      = {EBSE-2007-01},
+  year        = {2007}
+}
+
+@article{keshav2007,
+  author  = {Keshav, S.},
+  title   = {How to Read a Paper},
+  journal = {ACM SIGCOMM Computer Communication Review},
+  volume  = {37},
+  number  = {3},
+  pages   = {83--84},
+  year    = {2007}
+}
+
+@article{prisma2009,
+  author  = {Moher, David and Liberati, Alessandro and Tetzlaff, Jennifer and Altman, Douglas G.},
+  title   = {Preferred Reporting Items for Systematic Reviews and Meta-Analyses: The {PRISMA} Statement},
+  journal = {PLoS Medicine},
+  volume  = {6},
+  number  = {7},
+  pages   = {e1000097},
+  year    = {2009}
+}
