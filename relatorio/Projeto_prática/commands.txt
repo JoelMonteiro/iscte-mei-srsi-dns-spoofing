@@ -41,7 +41,7 @@ docker exec dns-client dig @172.28.0.20 b.exemplo.pt +short
 docker exec dns-client dig @172.28.0.20 c.exemplo.pt +short
 
 # Show comparison between using scenario 2: fixed ports vs scenario 3: random ports.
-./scripts/scenario_comparison_2_3.py
+python3 ./scripts/entropy_simulation_2_3.py
 
 # Scenario 4 - add validation keys
 docker exec -it dns-auth sh
