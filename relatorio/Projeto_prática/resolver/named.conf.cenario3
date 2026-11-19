@@ -1,0 +1,17 @@
+options {
+    directory "/var/cache/bind";
+    listen-on { any; };
+    allow-query { any; };
+    recursion yes;
+
+    # Random port by default (RFC 5432 -> ~32bits of entropy)
+    query-source address * port *;
+
+    dnssec-validation no;
+};
+
+zone "exemplo.pt" {
+    type forward;
+    forward only;
+    forwarders { 172.28.0.30; };
+};

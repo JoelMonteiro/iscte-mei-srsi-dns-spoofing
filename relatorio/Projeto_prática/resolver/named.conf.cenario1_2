@@ -1,0 +1,18 @@
+options {
+    directory "/var/cache/bind";
+    listen-on { any; };
+    allow-query { any; };
+    recursion yes;
+
+    # Fixed origin port to reduce entropy at 16bits (TXID)
+    query-source address * port 53535;
+    avoid-v4-udp-ports { };
+
+    dnssec-validation no;
+};
+
+zone "exemplo.pt" {
+    type forward;
+    forward only;
+    forwarders { 172.28.0.30; };
+};

@@ -1,0 +1,21 @@
+options {
+    directory "/var/cache/bind";
+    listen-on { any; };
+    allow-query { any; };
+    recursion yes;
+
+    # Keep fixed port on purpose to prove that even sucessful guesses of port and TXID, DNSSEC blocks false responses
+    query-source address * port 53535;
+
+    dnssec-validation yes;
+};
+
+trust-anchors {
+    exemplo.pt. initial-key 257 3 13 "vBrho+PHZaHpDOSp3qkiQmSw+QpYXrNqrJCus9ViTWPrlPGtcUzulhTy AzV7LIhVLXREv+y4XXTHrPZRxsKhag==";
+};
+
+zone "exemplo.pt" {
+    type forward;
+    forward only;
+    forwarders { 172.28.0.30; };
+};

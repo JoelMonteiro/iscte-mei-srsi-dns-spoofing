@@ -1,0 +1,60 @@
+services:
+  auth:
+    build:
+      context: ./tools
+      dockerfile: Dockerfile.auth
+    container_name: dns-auth
+    hostname: auth
+    cap_add:
+      - NET_ADMIN
+    volumes:
+      - ./auth/named.conf:/etc/bind/named.conf:ro
+      - ./auth/db.exemplo.pt:/etc/bind/db.exemplo.pt:ro
+    networks:
+      dns_net:
+        ipv4_address: 172.28.0.30
+
+  resolver:
+    image: internetsystemsconsortium/bind9:9.18
+    container_name: dns-resolver
+    hostname: resolver
+    cap_add:
+      - NET_ADMIN
+    volumes:
+      #- ./resolver/named.conf.cenario1_2:/etc/bind/named.conf:ro
+      - ./resolver/named.conf.cenario3:/etc/bind/named.conf:ro
+      #- ./resolver/named.conf.cenario4:/etc/bind/named.conf:ro
+    networks:
+      dns_net:
+        ipv4_address: 172.28.0.20
+
+  client:
+    build:
+      context: ./tools
+      dockerfile: Dockerfile.client
+    container_name: dns-client
+    hostname: client
+    networks:
+      dns_net:
+        ipv4_address: 172.28.0.10
+
+  attacker:
+    build:
+      context: ./tools
+      dockerfile: Dockerfile.attacker
+    container_name: dns-attacker
+    hostname: attacker
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    networks:
+      dns_net:
+        ipv4_address: 172.28.0.40
+
+networks:
+  dns_net:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24

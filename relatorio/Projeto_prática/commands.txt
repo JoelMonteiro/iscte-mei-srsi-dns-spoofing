@@ -1,0 +1,84 @@
+# Start docker container
+docker compose down
+docker compose up -d --build
+docker ps
+
+# Validate legitimate dns works
+docker exec dns-client dig @172.28.0.20 www.exemplo.pt +short
+
+-> should return 10.0.0.1
+
+# Simulate latency of 150ms on dns-auth.
+docker exec dns-auth tc qdisc add dev eth0 root netem delay 150ms
+
+# Confirm delay is active
+docker exec dns-auth tc qdisc show dev eth0
+
+# Do request (with delay). Needs to flush first to clear cache.
+docker restart dns-resolver
+docker exec dns-client dig @172.28.0.20 www.exemplo.pt
+
+# Run statistical simulation (Scenario 1 & 2)
+python3 ./scripts/entropy_simulation.py
+
+# Measure RTT on client (container dns-client)
+docker cp ./scripts/client_query_bench.py dns-client:/root/
+docker restart dns-resolver && sleep 1
+docker exec dns-client python3 /root/client_query_bench.py 5 www.exemplo.pt
+
+# Scenario 3, change docker-compose.yml
+volumes:
+  - ./resolver/named.conf.cenario3:/etc/bind/named.conf:ro
+  docker compose up -d resolver
+
+# Open a resolver listen on terminal 1
+docker restart dns-resolver && sleep 1
+docker run --rm --net=container:dns-resolver projeto-attacker tcpdump -l -i eth0 -n udp port 53
+
+# Fire 3 requests from dns-client
+docker exec dns-client dig @172.28.0.20 a.exemplo.pt +short
+docker exec dns-client dig @172.28.0.20 b.exemplo.pt +short
+docker exec dns-client dig @172.28.0.20 c.exemplo.pt +short
+
+# Show comparison between using scenario 2: fixed ports vs scenario 3: random ports.
+./scripts/scenario_comparison_2_3.py
+
+# Scenario 4 - add validation keys
+docker exec -it dns-auth sh
+
+cd /var/cache/bind
+cp /etc/bind/db.exemplo.pt /var/cache/bind/db.exemplo.pt
+
+  # 1. Gerar ZSK e KSK
+  dnssec-keygen -a ECDSAP256SHA256 -n ZONE exemplo.pt
+  dnssec-keygen -a ECDSAP256SHA256 -f KSK -n ZONE exemplo.pt
+
+  # 2. Incluir as chaves públicas na zona e assinar
+  cat Kexemplo.pt.*.key >> db.exemplo.pt
+  dnssec-signzone -A -3 $(head -c 16 /dev/random | od -A n -t x | tr -d ' ') -N INCREMENT -o exemplo.pt -t db.exemplo.pt
+
+grep "257 3 13" Kexemplo.pt.*.key
+
+# Test without validation. Change docker-yaml to mount cenario4
+docker restart dns-auth dns-resolver && sleep 1
+docker exec dns-client dig @172.28.0.20 www.exemplo.pt +dnssec
+
+# Change auth/named.conf to allow signzone and restart dns-auth
+docker restart dns-auth dns-resolver && sleep 1
+
+# Update docker compose.
+docker compose up -d resolver
+
+# Validate cryptographic validation
+docker exec dns-client dig @172.28.0.20 www.exemplo.pt +dnssec
+
+# Change in "resolver/named.conf.cenario4". Verifies tempering
+docker exec dns-resolver rm -f /var/cache/bind/managed-keys.bind /var/cache/bind/managed-keys.bind.jnl
+docker compose up -d --force-recreate resolver && sleep 1
+docker exec dns-client dig @172.28.0.20 www.exemplo.pt +dnssec
+
+# clear
+docker compose down -v --remove-orphans
+docker container prune -f
+docker ps
+docker network ls
