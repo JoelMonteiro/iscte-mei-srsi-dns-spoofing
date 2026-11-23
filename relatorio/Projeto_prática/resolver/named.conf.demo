@@ -1,0 +1,16 @@
+// On-path demonstration only: unsigned local zone and cookies disabled.
+options {
+    directory "/var/cache/bind";
+    listen-on { any; };
+    listen-on-v6 { none; };
+    allow-query { 172.28.0.0/24; localhost; };
+    allow-recursion { 172.28.0.0/24; localhost; };
+    recursion yes;
+    send-cookie no;
+    dnssec-validation no;
+};
+zone "exemplo.pt" {
+    type forward;
+    forward only;
+    forwarders { 172.28.0.30; };
+};

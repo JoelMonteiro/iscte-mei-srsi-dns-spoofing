@@ -1,3 +1,6 @@
+# Para a demonstracao de spoofing com pacotes reais, seguir DEMO.md.
+# Os scripts de entropia abaixo apenas calculam probabilidades.
+
 # Start docker container
 docker compose down
 docker compose up -d --build

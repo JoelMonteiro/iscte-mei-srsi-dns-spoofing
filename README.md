@@ -67,3 +67,10 @@ Wireshark.
 _No desenvolvimento deste trabalho foi utilizada uma ferramenta de IA generativa
 como apoio à estruturação, compreensão de conceitos e confirmação de fórmulas e
 notações. Todo o conteúdo foi revisto e redigido pelos autores._
+
+## Demonstração prática de spoofing
+
+Foi acrescentada uma demonstração on-path, limitada à rede Docker interna e a
+`www.exemplo.pt`. O [guião de execução](relatorio/Projeto_pra%CC%81tica/DEMO.md)
+explica como observar a resposta falsa e verificar a cache. Os scripts de entropia
+continuam a ser simulações matemáticas independentes.

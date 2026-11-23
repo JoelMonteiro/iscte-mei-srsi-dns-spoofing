@@ -1,0 +1,16 @@
+# Merge with docker-compose.yml. No ports are published to the host.
+services:
+  resolver:
+    volumes:
+      - ./resolver/named.conf.demo:/etc/bind/named.conf:ro
+  spoof-demo:
+    image: python:3.11-slim
+    network_mode: service:resolver
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_RAW
+    volumes:
+      - ./scripts/spoof_demo.py:/demo/spoof_demo.py:ro
+    command: ["python", "-u", "/demo/spoof_demo.py", "--timeout", "60"]
+    profiles: [demo]
