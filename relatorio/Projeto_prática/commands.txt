@@ -36,7 +36,7 @@ volumes:
 
 # Open a resolver listen on terminal 1
 docker restart dns-resolver && sleep 1
-docker run --rm --net=container:dns-resolver projeto-attacker tcpdump -l -i eth0 -n udp port 53
+docker run --rm --net=container:dns-resolver projeto_prtica-attacker tcpdump -l -i eth0 -n "udp port 53 and host 172.28.0.30"
 
 # Fire 3 requests from dns-client
 docker exec dns-client dig @172.28.0.20 a.exemplo.pt +short
