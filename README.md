@@ -117,8 +117,6 @@ python -m unittest discover -s scripts -p test_spoof_demo.py -v
 - [ ] Substituir os números ilustrativos do funil PRISMA (no `main.tex`) pelas
       contagens reais obtidas ao correr as *strings* de busca nas bases
       (IEEE, ACM, Scopus…).
-- [ ] Consolidar os resultados quantitativos da prática (pacotes e tempo para
-      envenenar a cache, com e sem cada defesa) e integrá-los no relatório.
 
 ---
 
