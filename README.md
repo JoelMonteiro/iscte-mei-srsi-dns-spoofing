@@ -24,7 +24,7 @@ O projeto estuda os ataques de **DNS spoofing / cache poisoning**, desde o estad
 iscte-mei-srsi-dns-spoofing/
 ├── README.md
 ├── LICENSE
-├── relatorio/              # componente teórica (LaTeX)
+├── teorica/                # componente teórica (LaTeX)
 │   ├── main.tex            # relatório principal
 │   └── referencias.bib     # bibliografia (BibTeX)
 └── pratica/                # componente prática (laboratório Docker)
@@ -50,7 +50,7 @@ das defesas.
 ### Compilar
 
 ```sh
-cd relatorio
+cd teorica
 pdflatex main.tex
 bibtex main
 pdflatex main.tex
