@@ -78,7 +78,7 @@
 
 {\LARGE\bfseries \otitulo \par}
 \vspace{0.4cm}
-{\itshape Projeto -- Parte 1 (Componente Teórica)\par}
+{\itshape Relatório do Projeto\par}
 
 \vspace{2.5cm}
 {\large\bfseries Autores:\par}
@@ -91,7 +91,7 @@ Sérgio Garrido, N.º 142574\par}
 \vfill
 {\large Docente: \odocente\par}
 \vspace{0.5cm}
-{\large Lisboa, outubro de 2026\par}
+{\large Lisboa, novembro de 2026\par}
 \end{titlepage}
 
 %=================================================================
@@ -407,7 +407,7 @@ O processo de seleção foi organizado de acordo com o modelo PRISMA \citep{pris
   \node[stage,below=of s4,fill=blue!20] (s5) {Estudos incluídos na revisão \textit{[ex.: 15]}};
   \draw (s1) edge (s2); \draw (s2) edge (s3); \draw (s3) edge (s4); \draw (s4) edge (s5);
 \end{tikzpicture}
-\caption{Fluxo de seleção de estudos (PRISMA). \textbf{Nota:} De momento os números entre parênteses retos são ilustrativos e serão ser substituídos pelas contagens reais obtidas quando executarmos as \emph{strings} nas bases de dados.}
+\caption{Fluxo de seleção de estudos (PRISMA). \textbf{Nota:} De momento os números entre parênteses retos são ilustrativos e serão substituídos pelas contagens reais obtidas quando executarmos as \emph{strings} nas bases de dados.}
 \label{fig:prisma}
 \end{figure}
 
@@ -506,9 +506,8 @@ Verificou-se também que as defesas baseadas no aumento da entropia, como a alea
 Por outro lado, o DNSSEC oferece uma abordagem distinta, recorrendo a mecanismos criptográficos para garantir a autenticidade e a integridade dos registos. 
 Contudo, a sua eficácia depende da implementação correta e da adoção ao longo da cadeia de confiança.
 
-Como \textbf{trabalho futuro}, pretende-se reproduzir os ataques num ambiente laboratorial isolado, utilizando máquinas virtuais Kali Linux e Ubuntu. 
-Serão medidos o número de pacotes enviados e o tempo necessário para envenenar uma cache, considerando diferentes mecanismos de defesa ativos e inativos. 
-Os resultados permitirão avaliar experimentalmente as previsões apresentadas na Secção~\ref{sec:matematica}.
+A componente prática do projeto foi implementada num ambiente laboratorial isolado, recorrendo a contentores Docker e ao servidor BIND~9 --- cliente, resolvedor recursivo e servidor autoritativo numa rede interna, sem exposição ao exterior. Foram configurados cenários correspondentes aos diferentes níveis de defesa analisados (porta de origem fixa, porta de origem aleatória e DNSSEC com validação), complementados por simulações em Python da probabilidade de colisão (paradoxo do aniversário) e por uma demonstração \emph{on-path} restrita, limitada a um único nome e a uma única resposta forjada dentro da rede do laboratório.
+Como \textbf{trabalho futuro}, pretende-se consolidar a recolha quantitativa dos resultados --- número de pacotes e tempo necessário para envenenar a cache, com e sem cada defesa ativa --- de modo a confrontar sistematicamente os valores medidos com as previsões apresentadas na Secção~\ref{sec:matematica}.
 
 %=================================================================
 %  NOTA SOBRE UTILIZACAO DE IA  (antes das Referencias)
