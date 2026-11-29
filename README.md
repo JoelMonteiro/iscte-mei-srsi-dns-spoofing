@@ -119,6 +119,8 @@ python -m unittest discover -s scripts -p test_spoof_demo.py -v
 
 ---
 
-_No desenvolvimento deste trabalho foi utilizada uma ferramenta de IA generativa
-como apoio à estruturação, compreensão de conceitos e confirmação de fórmulas e
-notações. Todo o conteúdo foi revisto e redigido pelos autores._
+_No desenvolvimento deste trabalho foi utilizada a ferramenta de IA generativa
+Claude (Anthropic) como apoio à estruturação, compreensão de conceitos, confirmação
+de fórmulas e notações e, na revisão sistemática, à pesquisa nas bases de dados,
+pré-triagem e síntese dos estudos. Os critérios e decisões foram validados e todo o
+conteúdo foi revisto pelos autores._
