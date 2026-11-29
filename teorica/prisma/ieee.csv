@@ -1,0 +1,28 @@
+source,title,authors,venue,year,type
+IEEE Xplore,Recovering and Protecting against DNS Cache Poisoning Attacks,Xi Yu; Xiaochen Chen; Fangqin Xu,"2011 Int. Conf. of Information Technology, Computer Engineering and Management Sciences",2011,Conference
+IEEE Xplore,DNS Cache Poisoning: Investigating Server and Client-Side Attacks and Mitigation Methods,K. Chandrasekaran; Usha Divakarla; C. K. Srinivasan,2023 Cyber Research Conference - Ireland (Cyber-RCI),2023,Conference
+IEEE Xplore,DCPsolver: Enhancing DNS Cache Poisoning Defenses with Resolver-Based SmartNICs,Bharath Kollanur; Kurt Friday; Elias Bou-Harb,2024 22nd Int. Symposium on Network Computing and Applications (NCA),2024,Conference
+IEEE Xplore,Retrofitting Security into Network Protocols: The Case of DNSSEC,Amir Herzberg; Haya Shulman,IEEE Internet Computing 18(1),2014,Magazine
+IEEE Xplore,Prevent DNS Cache Poisoning Using Security Proxy,Lejun Fan; Yuanzhuo Wang; Xueqi Cheng; Jinming Li,"2011 12th Int. Conf. on Parallel and Distributed Computing, Applications and Technologies",2011,Conference
+IEEE Xplore,Towards Forensic Analysis of Attacks with DNSSEC,Haya Shulman; Michael Waidner,2014 IEEE Security and Privacy Workshops,2014,Conference
+IEEE Xplore,Formal Analysis of the Kaminsky DNS Cache-Poisoning Attack Using Probabilistic Model Checking,Nikolaos Alexiou; Stylianos Basagiannis; Panagiotis Katsaros; Tushar Dashpande; Scott A. Smolka,2010 IEEE 12th Int. Symposium on High Assurance Systems Engineering,2010,Conference
+IEEE Xplore,SCAD: Towards a Universal and Automated Network Side-Channel Vulnerability Detection,Keyu Man; Zhongjie Wang; Yu Hao; Shenghan Zheng; Xin'an Zhou; Yue Cao; Zhiyun Qian,2025 IEEE Symposium on Security and Privacy (SP),2025,Conference
+IEEE Xplore,TuDoor Attack: Systematically Exploring and Exploiting Logic Vulnerabilities in DNS Response Pre-processing with Malformed Packets,Xiang Li; Wei Xu; Baojun Liu; et al.,2024 IEEE Symposium on Security and Privacy (SP),2024,Conference
+IEEE Xplore,Reducing DNS cache poisoning attacks,Jayashree Mohan; Shruthi Puranik; K Chandrasekaran,2015 Int. Conf. on Advanced Computing and Communication Systems,2015,Conference
+IEEE Xplore,Poster: Off-path VoIP Interception Attacks,Tianxiang Dai; Haya Shulman; Michael Waidner,2021 IEEE 41st ICDCS,2021,Conference
+IEEE Xplore,One Char to Rule Them All: Systematically Exploring and Exploiting DNS Silent Vulnerabilities in Domain Name Resolution,Fasheng Miao; Xiang Li; Changqing An; Wenbin Xu; Jilong Wang,2026 IEEE Symposium on Security and Privacy (SP),2026,Conference
+IEEE Xplore,DNS spoofing in local networks made easy,Nikhil Tripathi; Mayank Swarnkar; Neminath Hubballi,2017 IEEE ANTS,2017,Conference
+IEEE Xplore,Collaborative Client-Side DNS Cache Poisoning Attack,Fatemah Alharbi; Jie Chang; Yuchen Zhou; Feng Qian; Zhiyun Qian; Nael Abu-Ghazaleh,IEEE INFOCOM 2019,2019,Conference
+IEEE Xplore,The Impact of DNS Insecurity on Time,Philipp Jeitner; Haya Shulman; Michael Waidner,2020 50th IEEE/IFIP DSN,2020,Conference
+IEEE Xplore,"Cross Layer Attacks and How to Use Them (for DNS Cache Poisoning, Device Tracking and More)",Amit Klein,2021 IEEE Symposium on Security and Privacy (SP),2021,Conference
+IEEE Xplore,Antidotes for DNS Poisoning by Off-Path Adversaries,Amir Herzberg; Haya Shulman,"2012 7th Int. Conf. on Availability, Reliability and Security (ARES)",2012,Conference
+IEEE Xplore,"Fragmentation Considered Poisonous, or: One-domain-to-rule-them-all.org",Amir Herzberg; Haya Shulman,2013 IEEE Conference on Communications and Network Security (CNS),2013,Conference
+IEEE Xplore,Confidential and Attack-Resilient Edge LLM Serving for Multilingual Chatbots,Satya Karteek Gudipati; et al.,2026 IEEE 5th Int. Conf. on AI in Cybersecurity (ICAIC),2026,Conference
+IEEE Xplore,From Lookup to Lockdown: DNS Guidelines for Securing IoT Ecosystems,Andrew Losty; Abhishek K. Mishra; Mathieu Cunche; Anna Maria Mandalari,IEEE Internet of Things Journal 13(13),2026,Journal
+IEEE Xplore,Protecting against DNS cache poisoning attacks,Jonathan Trostle; Bill Van Besien; Ashish Pujari,2010 6th IEEE Workshop on Secure Network Protocols,2010,Conference
+IEEE Xplore,Cryptanalysis of FNV-Based Cookies,Amit Klein; Haya Shulman; Michael Waidner,GLOBECOM 2020,2020,Conference
+IEEE Xplore,Security in the World of Internet of Things (IoT): Overcoming Challenges,Venkat Tulasi Krishna Gannavaram; et al.,2024 4th ICACITE,2024,Conference
+IEEE Xplore,Security in the World of Internet of Things (IoT): Overcoming Challenges,Venkat Tulasi Krishna Gannavaram; et al.,2024 1st ICSCAI,2024,Conference
+IEEE Xplore,Breaking LTE on Layer Two,David Rupprecht; Katharina Kohls; Thorsten Holz; Christina Pöpper,2019 IEEE Symposium on Security and Privacy (SP),2019,Conference
+IEEE Xplore,Security and Privacy for Mobile Edge Caching: Challenges and Solutions,Jianbing Ni; Kuan Zhang; Athanasios V. Vasilakos,IEEE Wireless Communications 28(3),2021,Magazine
+IEEE Xplore,Knocking on the Front Door: An LLM-Guided Systematic Analysis of DNS Query Processing Vulnerabilities,Yuqi Qiu; Xiang Li; Zheli Liu,2026 IEEE Symposium on Security and Privacy (SP),2026,Conference

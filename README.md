@@ -26,7 +26,8 @@ iscte-mei-srsi-dns-spoofing/
 ├── LICENSE
 ├── teorica/                # componente teórica (LaTeX)
 │   ├── main.tex            # relatório principal
-│   └── referencias.bib     # bibliografia (BibTeX)
+│   ├── referencias.bib     # bibliografia (BibTeX)
+│   └── prisma/             # pesquisa da revisão: exportações das bases e triagem
 └── pratica/                # componente prática (laboratório Docker)
     ├── DEMO.md             # guião da demonstração on-path
     ├── commands.txt        # comandos dos vários cenários
@@ -109,14 +110,6 @@ Verificação dos testes da demonstração:
 cd pratica
 python -m unittest discover -s scripts -p test_spoof_demo.py -v
 ```
-
----
-
-## Por fazer (TODO)
-
-- [ ] Substituir os números ilustrativos do funil PRISMA (no `main.tex`) pelas
-      contagens reais obtidas ao correr as *strings* de busca nas bases
-      (IEEE, ACM, Scopus…).
 
 ---
 

@@ -362,8 +362,8 @@ Foram identificados os principais conceitos relacionados com o tema e os respeti
 ("attack" OR "defense" OR "mitigation" OR "DNSSEC")
 \end{quote}
 
-Esta expressão foi utilizada nas bases de dados ACM Digital Library, IEEE Xplore, ScienceDirect, Springer e Scopus, sendo o Google Scholar utilizado como fonte complementar.
-Adicionalmente, definiu-se uma segunda expressão de pesquisa, incluindo o termo \texttt{"systematic review"}, com o objetivo de identificar revisões sistemáticas anteriormente publicadas sobre o tema.
+A pesquisa foi executada a 29 de novembro de 2026 em três bases de dados: IEEE Xplore (\emph{Command Search}, sobre todos os metadados), ACM Digital Library (pesquisa em todos os campos, uma vez que a restrição por campo não está disponível na edição gratuita) e Springer Link. Os resultados de cada base foram exportados e conservados no repositório do projeto, juntamente com o registo da pesquisa.
+Entre os registos devolvidos foi identificada uma revisão sistemática anterior sobre mecanismos de segurança do DNS \citep{aljassim2026}, considerada como trabalho relacionado e não como estudo primário.
 
 \subsection{Critérios de inclusão e exclusão}
 Para determinar quais os estudos relevantes para a investigação, foram estabelecidos critérios de inclusão e exclusão, apresentados na Tabela~\ref{tab:criterios}.
@@ -378,6 +378,7 @@ Para determinar quais os estudos relevantes para a investigação, foram estabel
 IC1 & Aborda diretamente ataques e/ou defesas de \emph{DNS spoofing}/\emph{cache poisoning}. \\
 IC2 & Publicado em conferência/revista com revisão por pares ou norma oficial (RFC). \\
 IC3 & Apresenta mecanismo, modelo ou avaliação (teórica ou experimental). \\
+IC4 & Estudo primário (artigo completo) que propõe ou avalia ataques \emph{off-path} ou defesas baseadas na entropia do protocolo, publicado em conferência ou revista de classificação CORE A* ou A (aplicado na fase de elegibilidade). \\
 \midrule
 EC1 & Não disponível em texto integral. \\
 EC2 & Não escrito em português ou inglês. \\
@@ -389,25 +390,26 @@ EC5 & Material não técnico (notícias, publicidade). \\
 \end{table}
 
 \subsection{Processo de seleção}
-O processo de seleção foi realizado em duas fases, com base nos critérios definidos na Tabela~\ref{tab:criterios}.
-Na primeira fase, os estudos foram avaliados através dos respetivos títulos e \emph{abstracts}. 
-Na segunda fase, procedeu-se à análise do texto integral, recorrendo à abordagem \emph{three-pass} proposta por \citet{keshav2007}.
+Após a remoção de duplicados, o processo de seleção decorreu em duas fases, com base nos critérios da Tabela~\ref{tab:criterios}.
+Na primeira fase, os registos foram avaliados pelos respetivos títulos e \emph{abstracts}, aplicando os critérios IC1--IC3 e EC1--EC5.
+Na segunda fase (elegibilidade), os estudos selecionados foram analisados com a primeira passagem da abordagem \emph{three-pass} proposta por \citet{keshav2007} (título, \emph{abstract}, introdução e conclusões), aplicando adicionalmente o critério IC4, que restringe a síntese aos estudos primários de maior relevância e qualidade para as perguntas de pesquisa.
+Os registos de cada fase, com a decisão e o critério aplicado, encontram-se no repositório do projeto.
 O processo de seleção foi organizado de acordo com o modelo PRISMA \citep{prisma2009}, estando o respetivo fluxo representado na Figura~\ref{fig:prisma}.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
-  stage/.style={draw,rounded corners,minimum width=8.2cm,minimum height=0.85cm,align=center,font=\small},
-  node distance=0.55cm,
+  stage/.style={draw,rounded corners,text width=10.5cm,minimum height=0.85cm,align=center,font=\small},
+  node distance=0.5cm,
   every edge/.style={draw,-{Stealth}}]
-  \node[stage,fill=blue!6] (s1) {Identificação: registos devolvidos pelas bases \\ \textit{[preencher com o total real, ex.: N = 340]}};
-  \node[stage,below=of s1,fill=blue!6] (s2) {Após remoção de duplicados \textit{[ex.: 288]}};
-  \node[stage,below=of s2,fill=blue!10] (s3) {Triagem por título + \emph{abstract} \textit{[ex.: 61]}};
-  \node[stage,below=of s3,fill=blue!14] (s4) {Leitura \emph{three-pass} + critérios \textit{[ex.: 23]}};
-  \node[stage,below=of s4,fill=blue!20] (s5) {Estudos incluídos na revisão \textit{[ex.: 15]}};
+  \node[stage,fill=blue!6] (s1) {\textbf{Identificação:} 363 registos\\(IEEE Xplore: 27; ACM DL: 145; Springer Link: 191)};
+  \node[stage,below=of s1,fill=blue!6] (s2) {Após remoção de duplicados: 362 (1 duplicado removido)};
+  \node[stage,below=of s2,fill=blue!10] (s3) {\textbf{Triagem} por título + \emph{abstract}: 48 selecionados\\(314 excluídos: EC4 = 266; EC5 = 39; IC2 = 9)};
+  \node[stage,below=of s3,fill=blue!14] (s4) {\textbf{Elegibilidade} (leitura \emph{first pass} + IC4): 39 excluídos};
+  \node[stage,below=of s4,fill=blue!20] (s5) {\textbf{Estudos incluídos na síntese: 9}};
   \draw (s1) edge (s2); \draw (s2) edge (s3); \draw (s3) edge (s4); \draw (s4) edge (s5);
 \end{tikzpicture}
-\caption{Fluxo de seleção de estudos (PRISMA). \textbf{Nota:} De momento os números entre parênteses retos são ilustrativos e serão substituídos pelas contagens reais obtidas quando executarmos as \emph{strings} nas bases de dados.}
+\caption{Fluxo de seleção de estudos (PRISMA). Pesquisa realizada a 29 de novembro de 2026; os registos de cada fase encontram-se no repositório do projeto.}
 \label{fig:prisma}
 \end{figure}
 
@@ -454,6 +456,30 @@ DoT / DoH & Transporte cifrado e autenticado (TLS) & Confidencialidade + integri
 \bottomrule
 \end{tabularx}
 \end{table}
+
+A Tabela~\ref{tab:incluidos} sintetiza os nove estudos incluídos na revisão após a aplicação dos critérios de seleção (Secção~\ref{sec:metodologia}).
+
+\begin{table}[H]\centering\small
+\caption{Estudos incluídos na síntese da revisão.}
+\label{tab:incluidos}
+\begin{tabularx}{\textwidth}{l l l X}
+\toprule
+\textbf{Estudo} & \textbf{Local} & \textbf{Tipo} & \textbf{Contribuição principal} \\
+\midrule
+\citet{dagon2008} & CCS 2008 & Defesa & Codificação 0x20: aleatoriza maiúsculas e minúsculas do nome consultado, acrescentando cerca de um bit de entropia por letra. \\
+\citet{herzberg2012patched} & ESORICS 2012 & Ataque & Mostra que a aleatorização da porta de origem introduzida após o ataque de Kaminsky pode ser anulada, por exemplo por dispositivos NAT. \\
+\citet{herzberg2013socket} & ACSAC 2013 & Ataque & \emph{Socket overloading}: rajadas curtas de pacotes de um atacante \emph{off-path}, usadas para contornar a aleatorização da porta. \\
+\citet{alharbi2019} & INFOCOM 2019 & Ataque & Envenenamento da cache DNS do sistema operativo do cliente, por um atacante \emph{off-path} apoiado por \emph{malware} sem privilégios. \\
+\citet{man2020} & CCS 2020 & Ataque & SAD DNS: o limite global de mensagens ICMP revela a porta de origem, reduzindo o segredo de 32 para 16 bits. \\
+\citet{klein2021} & S\&P 2021 & Ataque & O gerador pseudoaleatório \texttt{prandom} do Linux, partilhado entre camadas, permite prever a porta de origem e envenenar a cache. \\
+\citet{dai2021} & SIGCOMM 2021 & Avaliação & Compara metodologias de envenenamento (fragmentação IP, sequestro BGP e canais laterais) contra resolvedores reais. \\
+\citet{man2021} & CCS 2021 & Ataque & Novos canais laterais no tratamento de erros ICMP permitem varrer as portas efémeras e envenenar a cache em minutos. \\
+\citet{li2025rebirthday} & CCS 2025 & Ataque & RebirthDay: implementações de EDNS Client Subnet contornam a agregação de consultas e reabilitam o ataque do aniversário. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Os estudos incluídos confirmam a tendência descrita nesta secção: sete dos nove apresentam ataques que anulam a entropia acrescentada pela aleatorização da porta --- através de canais laterais, geradores pseudoaleatórios fracos ou dispositivos intermédios ---, enquanto apenas um propõe uma defesa baseada em entropia. Destaca-se o trabalho de \citet{li2025rebirthday}, que demonstra que o ataque do aniversário analisado na Secção~\ref{sec:matematica} continua a ser explorável em implementações atuais.
 
 \subsection{Análise comparativa}
 A análise conjunta das duas tabelas evidencia uma evolução contínua entre as técnicas de ataque e os mecanismos de defesa. 
